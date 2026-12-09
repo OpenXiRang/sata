@@ -1,0 +1,59 @@
+name: sata
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang:
+- bsv
+- bh
+identity:
+  slug: sata-xirang-bsv
+  display_name: SATA Link and FIS CRC Controller
+  summary: LiteSATA-inspired OOB initialization FSM and GF(2) FIS CRC-32 engine wrapped onto LiteX CSR.
+  category: storage
+  subcategories:
+  - sata
+  - litex
+  ip_family: sata
+  integration_profile:
+  - litex-csr-slave
+  maturity: simulated
+contract:
+  version: 1
+  ctrl:
+    shape: flat
+    aw: 8
+    dw: 32
+  irq:
+  - name: irq
+    kind: level
+params:
+  ncqDepth:
+    type: int
+    default: 8
+    range: [4, 32]
+features:
+  gen3Rate:
+    type: bool
+    default: true
+    desc: Advertise 6 Gbps Gen3 negotiated link capability
+test:
+  unused:
+  - cmd_wr
+  - cmd_wr_val
+  extra:
+  - ncqDepth: 4
+    gen3Rate: false
+  - ncqDepth: 32
+    gen3Rate: true
+emit:
+- kind: bsv
+  package: Sata
+  module: mkSata
+  config_type: SataCfg
+  interface: SataIfc
+  ctrl: regs
+- kind: verilog-flat
+  bus: litex-csr
+deps:
+  hwcore: ^0.1
+  wishbone: ^0.1
